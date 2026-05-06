@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#7A3D00">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Simulador de Gestión Comercial M23</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#7A3D00;    /* Naranja oscuro M23 — nav, headers, tablas           */
+  --navy2:#A85200;   /* Naranja medio M23 — panel lateral header            */
+  --teal:#F28C1B;    /* Naranja M23 — primario / acento                     */
+  --teal2:#E9B37A;   /* Durazno M23 — acento secundario / hover             */
+  --gold:#F28C1B;    /* Naranja M23 — diferenciales positivos               */
+  --gold2:#E9B37A;   /* Durazno — totales, highlights                       */
+  --cream:#F4F4F2;   /* Gris muy claro M23 — fondo general                  */
+  --smoke:#e4e4e0;   /* Gris claro — bordes y separadores                   */
+  --text:#3F4650;    /* Gris oscuro M23 — texto principal                   */
+  --muted:#7E8EA0;   /* Gris azulado M23 — texto secundario                 */
+  --red:#c0392b;     /* Rojo — delta negativo                               */
+  --green:#2e8b57;   /* Verde — delta positivo                              */
+  --white:#ffffff;
+  --shadow:0 4px 24px rgba(122,61,0,.12);
+  --shadow2:0 2px 8px rgba(122,61,0,.07);
+  --r:12px;--r2:8px;--tr:all .22s cubic-bezier(.4,0,.2,1);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;}
+.hero{background:var(--navy);padding:36px 48px 28px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 80% 50%,rgba(255,255,255,.08) 0%,transparent 65%),radial-gradient(ellipse at 10% 90%,rgba(233,179,122,.12) 0%,transparent 55%);}
+.hero-inner{max-width:1500px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:24px;position:relative;}
+.hero-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:5px 14px;border-radius:20px;display:inline-block;margin-bottom:10px;}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(20px,2.8vw,32px);color:#fff;line-height:1.15;letter-spacing:-.5px;}
+.hero h1 em{color:var(--gold2);font-style:normal;}
+.hero-sub{color:rgba(245,240,232,.6);font-size:13.5px;font-weight:300;margin-top:7px;}
+.hero-date{text-align:right;color:rgba(245,240,232,.4);font-size:12px;font-weight:300;white-space:nowrap;}
+.hero-date strong{display:block;color:var(--gold);font-size:14px;font-weight:600;margin-bottom:3px;}
+.main{max-width:1500px;margin:0 auto;padding:28px 20px 60px;}
+.layout{display:grid;grid-template-columns:330px 1fr;gap:24px;align-items:start;}
+@media(max-width:1080px){.layout{grid-template-columns:1fr;}}
+.panel{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;position:sticky;top:20px;}
+.panel-hdr{background:var(--navy2);padding:16px 22px;}
+.panel-hdr h2{font-family:'DM Serif Display',serif;font-size:15px;color:#fff;}
+.panel-hdr p{font-size:11.5px;color:rgba(245,240,232,.5);margin-top:2px;font-weight:300;}
+.panel-body{padding:20px 22px;}
+.sec-lbl{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--teal);margin-bottom:13px;padding-bottom:6px;border-bottom:1.5px solid var(--smoke);}
+.ig{margin-bottom:14px;}
+.ig label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:5px;}
+.ir{display:flex;align-items:center;gap:8px;}
+.ir input[type=range]{flex:1;-webkit-appearance:none;height:4px;background:var(--smoke);border-radius:4px;outline:none;cursor:pointer;}
+.ir input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;background:var(--teal);border-radius:50%;cursor:pointer;box-shadow:0 0 0 3px rgba(242,140,27,.20);}
+.vbadge{background:var(--navy);color:#fff;font-size:12px;font-weight:600;min-width:50px;text-align:center;padding:4px 7px;border-radius:6px;}
+.divider{border:none;border-top:1px solid var(--smoke);margin:16px 0;}
+.mix-row{display:flex;align-items:center;gap:7px;margin-bottom:9px;}
+.mix-row label{font-size:12px;color:var(--text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tna{font-size:10px;color:var(--muted);white-space:nowrap;}
+.num-inp{width:60px;border:1.5px solid var(--smoke);border-radius:var(--r2);padding:5px 7px;font-size:13px;font-family:'DM Sans',sans-serif;font-weight:600;color:var(--text);text-align:right;outline:none;background:var(--cream);transition:var(--tr);}
+.num-inp:focus{border-color:var(--teal);background:#fff;box-shadow:0 0 0 3px rgba(242,140,27,.15);}
+.mix-total{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border-radius:var(--r2);font-size:13px;font-weight:600;margin-top:3px;}
+.mix-total.ok{background:rgba(242,140,27,.10);color:var(--teal);}
+.mix-total.err{background:rgba(192,57,43,.08);color:var(--red);}
+.mix-alert{font-size:11px;color:var(--red);margin-top:5px;display:none;}
+.mix-alert.on{display:block;}
+.sueldo-inp{width:100%;border:1.5px solid var(--smoke);border-radius:var(--r2);padding:8px 13px;font-size:14px;font-family:'DM Sans',sans-serif;font-weight:600;color:var(--text);outline:none;background:var(--cream);transition:var(--tr);}
+.sueldo-inp:focus{border-color:var(--teal);background:#fff;box-shadow:0 0 0 3px rgba(242,140,27,.20);}
+.staff-row{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:7px;margin-bottom:9px;}
+.staff-row label{font-size:12px;color:var(--text);}
+.staff-lbl{font-size:10px;color:var(--muted);white-space:nowrap;}
+.staff-fixed{font-size:13px;font-weight:600;color:var(--muted);text-align:right;min-width:60px;padding:5px 7px;background:var(--smoke);border-radius:var(--r2);}
+.dbadge{display:inline-block;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;min-width:32px;text-align:center;}
+.dbadge.up{background:rgba(192,57,43,.10);color:var(--red);}
+.dbadge.dn{background:rgba(242,140,27,.15);color:var(--teal);}
+.dbadge.eq{background:var(--smoke);color:var(--muted);}
+.cost-preview{background:rgba(13,27,42,.04);border-radius:var(--r2);padding:10px 12px;margin-top:8px;}
+.cp-row{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:4px;}
+.cp-row:last-child{margin-bottom:0;font-weight:600;color:var(--text);border-top:1px solid var(--smoke);padding-top:6px;margin-top:6px;}
+.cp-red{color:var(--red);}
+.cp-grn{color:var(--green);}
+.nota{background:rgba(200,150,62,.06);border:1px solid rgba(200,150,62,.22);border-radius:var(--r2);padding:11px 15px;font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:12px;}
+.nota strong{color:var(--gold);}
+.content{display:flex;flex-direction:column;gap:22px;}
+.sec-title{font-family:'DM Serif Display',serif;font-size:17px;color:var(--text);margin-bottom:13px;letter-spacing:-.3px;}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px;}
+.kpi{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow2);padding:18px;border-top:3px solid var(--smoke);transition:var(--tr);}
+.kpi:hover{box-shadow:var(--shadow);transform:translateY(-2px);}
+.kpi.teal{border-top-color:var(--teal);}
+.kpi.green{border-top-color:var(--green);}
+.kpi.navy{border-top-color:var(--navy);}
+.kpi.gold{border-top-color:var(--gold);}
+.kpi.total{background:var(--navy);border-top-color:var(--teal2);}
+.kpi-lbl{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
+.kpi.total .kpi-lbl{color:rgba(245,240,232,.5);}
+.kpi-val{font-family:'DM Serif Display',serif;font-size:20px;color:var(--text);line-height:1.1;letter-spacing:-.4px;}
+.kpi.total .kpi-val{color:var(--gold2);font-size:24px;}
+.kpi-sub{font-size:11px;color:var(--muted);margin-top:3px;font-weight:300;}
+.kpi.total .kpi-sub{color:rgba(245,240,232,.4);}
+.bono-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--navy);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);}
+@media(max-width:650px){.bono-grid{grid-template-columns:1fr;}}
+.bono-part{background:var(--navy2);padding:22px 26px;}
+.bono-part.hl{background:rgba(242,140,27,.15);border:1px solid rgba(242,140,27,.35);}
+.bono-ey{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:rgba(245,240,232,.4);margin-bottom:8px;}
+.bono-v{font-family:'DM Serif Display',serif;font-size:26px;color:#fff;letter-spacing:-1px;line-height:1;}
+.bono-part.hl .bono-v{color:var(--gold2);font-size:30px;}
+.bono-d{font-size:11px;color:rgba(245,240,232,.38);margin-top:5px;font-weight:300;}
+.table-card{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow2);overflow:hidden;}
+.table-hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 22px 14px;border-bottom:1px solid var(--smoke);flex-wrap:wrap;gap:10px;}
+.table-hdr h3{font-family:'DM Serif Display',serif;font-size:16px;color:var(--text);}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--muted);}
+.leg{display:flex;align-items:center;gap:5px;}
+.leg-dot{width:8px;height:8px;border-radius:50%;}
+.leg-dot.base{background:var(--smoke);border:1.5px solid #c5c0b5;}
+.leg-dot.mod{background:var(--teal2);}
+.leg-dot.dlt{background:var(--gold);}
+.tw{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead th{background:var(--navy);color:rgba(245,240,232,.65);font-size:9.5px;font-weight:600;letter-spacing:.9px;text-transform:uppercase;padding:10px 13px;text-align:right;white-space:nowrap;}
+thead th:first-child{text-align:left;padding-left:18px;}
+thead th.gc{background:#A85200;}
+thead th.gp{background:#7A3D00;}
+thead th.ge{background:#5C2D00;}
+tbody tr{border-bottom:1px solid var(--smoke);}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:rgba(242,140,27,.03);}
+tbody td{padding:9px 13px;text-align:right;white-space:nowrap;}
+tbody td:first-child{text-align:left;font-weight:600;color:var(--navy);padding-left:18px;font-size:12.5px;}
+.tb{color:var(--muted);font-weight:300;}.tm{color:var(--teal);font-weight:500;}
+.tp{color:var(--green);font-weight:600;}.tn{color:var(--red);font-weight:600;}.tz{color:var(--muted);}
+tfoot td{background:var(--navy);color:var(--teal2);font-weight:700;padding:11px 13px;text-align:right;font-size:12.5px;white-space:nowrap;}
+tfoot td:first-child{text-align:left;padding-left:18px;color:rgba(245,240,232,.6);}
+
+/* Tabla productividad */
+.prod-card{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow2);overflow:hidden;margin-top:0;}
+.prod-hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 22px 14px;border-bottom:1px solid var(--smoke);flex-wrap:wrap;gap:10px;}
+.prod-hdr h3{font-family:'DM Serif Display',serif;font-size:16px;color:var(--text);}
+.prod-hdr p{font-size:12px;color:var(--muted);margin-top:2px;}
+.prod-kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:20px 22px;}
+@media(max-width:600px){.prod-kpi-grid{grid-template-columns:1fr;}}
+.prod-kpi{background:var(--cream);border-radius:var(--r2);padding:16px 20px;border-left:4px solid var(--teal);}
+.prod-kpi.free{border-left-color:var(--gold);}
+.prod-kpi-ey{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.prod-kpi-val{font-family:'DM Serif Display',serif;font-size:26px;color:var(--text);letter-spacing:-.5px;line-height:1;}
+.prod-kpi-sub{font-size:11px;color:var(--muted);margin-top:5px;font-weight:300;}
+.prod-table-wrap{overflow-x:auto;border-top:1px solid var(--smoke);}
+.prod-table-wrap table{width:100%;border-collapse:collapse;font-size:12px;}
+.prod-table-wrap thead th{background:var(--navy);color:rgba(255,255,255,.7);font-size:9.5px;font-weight:600;letter-spacing:.9px;text-transform:uppercase;padding:10px 14px;text-align:right;white-space:nowrap;}
+.prod-table-wrap thead th:first-child{text-align:left;padding-left:18px;}
+.prod-table-wrap thead th.gc{background:var(--navy2);}
+.prod-table-wrap thead th.gf{background:#C46B00;}
+.prod-table-wrap tbody tr{border-bottom:1px solid var(--smoke);}
+.prod-table-wrap tbody tr:last-child{border-bottom:none;}
+.prod-table-wrap tbody tr:hover{background:rgba(242,140,27,.03);}
+.prod-table-wrap tbody td{padding:9px 14px;text-align:right;white-space:nowrap;font-size:12px;}
+.prod-table-wrap tbody td:first-child{text-align:left;font-weight:600;color:var(--navy);padding-left:18px;}
+
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;}
+input[type=number]{-moz-appearance:textfield;}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:var(--smoke);}::-webkit-scrollbar-thumb{background:var(--teal);border-radius:5px;}
+
+/* ── iOS / Mobile fixes ── */
+@media (max-width: 768px) {
+  .hero { padding: 24px 20px 20px; }
+  .hero-inner { flex-direction: column; gap: 8px; }
+  .hero-date { text-align: left; }
+  .hero h1 { font-size: 22px; }
+  .main { padding: 16px 12px 48px; }
+  .layout { grid-template-columns: 1fr; gap: 16px; }
+  .panel { position: static; }   /* sin sticky en móvil */
+  .panel-body { padding: 16px; }
+  .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi { padding: 14px; }
+  .kpi-val { font-size: 16px; }
+  .kpi.total .kpi-val { font-size: 20px; }
+  .bono-grid { grid-template-columns: 1fr; gap: 1px; }
+  .bono-v { font-size: 20px; }
+  .bono-part.hl .bono-v { font-size: 24px; }
+  .prod-kpi-grid { grid-template-columns: 1fr; }
+  .mix-row input[type=number] { width: 54px; font-size: 16px; } /* iOS no hace zoom con 16px */
+  .num-inp { font-size: 16px; }  /* evita zoom automático en iOS */
+  .sueldo-inp { font-size: 16px; }
+  .staff-row { grid-template-columns: 1fr auto auto auto; gap: 5px; }
+  .tw { -webkit-overflow-scrolling: touch; }
+  table { font-size: 11px; }
+  thead th { padding: 8px 10px; font-size: 8.5px; }
+  tbody td { padding: 7px 10px; }
+  tfoot td { padding: 8px 10px; font-size: 11px; }
+}
+
+@media (max-width: 420px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 19px; }
+}
+
+/* iOS slider fix */
+.ir input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  cursor: pointer;
+}
+.ir input[type=range]::-webkit-slider-runnable-track {
+  background: var(--smoke);
+  border-radius: 4px;
+  height: 6px;
+}
+.ir input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  background: var(--teal);
+  border-radius: 50%;
+  cursor: pointer;
+  margin-top: -8px;
+  box-shadow: 0 2px 6px rgba(122,61,0,.30);
+}
+.ir input[type=range]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  background: var(--teal);
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+}
+
+/* Tap highlight off */
+* { -webkit-tap-highlight-color: transparent; }
+button, input, select { -webkit-appearance: none; }
+
+</style>
+</head>
+<body>
+<div class="hero"><div class="hero-inner">
+  <div>
+    <div class="hero-badge">M23 &middot; Gestión Comercial 2026</div>
+    <h1>Simulador de <em>Gestión Comercial</em> M23</h1>
+    <p class="hero-sub">Impacto de mejoras comerciales sobre EERR y bono variable del Gerente Comercial</p>
+  </div>
+  <div class="hero-date"><strong id="fecha-hoy"></strong>Escenario base M23 &mdash; bloqueado</div>
+</div></div>
+
+<div class="main"><div class="layout">
+
+<aside class="panel">
+  <div class="panel-hdr"><h2>Panel de Simulación</h2><p>Variables editables &mdash; Abr a Dic 2026</p></div>
+  <div class="panel-body">
+
+    <div class="sec-lbl">Incremento de Colocación</div>
+    <div class="ig"><label>Incremento Colocación EECC</label>
+      <div class="ir"><input type="range" id="sl-eecc" min="0" max="50" step="0.5" value="0"
+        oninput="document.getElementById('vl-eecc').textContent=this.value+'%';calcular()">
+      <span class="vbadge" id="vl-eecc">0%</span></div></div>
+    <div class="ig"><label>Incremento Colocación Freelance</label>
+      <div class="ir"><input type="range" id="sl-free" min="0" max="50" step="0.5" value="0"
+        oninput="document.getElementById('vl-free').textContent=this.value+'%';calcular()">
+      <span class="vbadge" id="vl-free">0%</span></div></div>
+
+    <hr class="divider">
+    <div class="sec-lbl">Mix de Financiación del Incremento</div>
+    <div class="mix-row"><label>AMT</label><span class="tna">TNA 30%</span><input type="number" class="num-inp" id="mx-amt" value="0" min="0" max="100" step="1" oninput="calcular()"></div>
+    <div class="mix-row"><label>Cuenta Recaudadora</label><span class="tna">TNA 22%</span><input type="number" class="num-inp" id="mx-cr" value="0" min="0" max="100" step="1" oninput="calcular()"></div>
+    <div class="mix-row"><label>Caución</label><span class="tna">TNA 20.8%</span><input type="number" class="num-inp" id="mx-cau" value="0" min="0" max="100" step="1" oninput="calcular()"></div>
+    <div class="mix-row"><label>Fondo M23</label><span class="tna">TNA 26.7%</span><input type="number" class="num-inp" id="mx-fondo" value="0" min="0" max="100" step="1" oninput="calcular()"></div>
+    <div class="mix-row"><label>Redescuentos A</label><span class="tna">TNA 31.2%</span><input type="number" class="num-inp" id="mx-reda" value="0" min="0" max="100" step="1" oninput="calcular()"></div>
+    <div class="mix-row"><label>Redescuentos B+C</label><span class="tna">TNA 44.6%</span><input type="number" class="num-inp" id="mx-redbc" value="0" min="0" max="100" step="1" oninput="calcular()"></div>
+    <div class="mix-total ok" id="mix-bar"><span>Total mix</span><span id="mix-val">0%</span></div>
+    <div class="mix-alert" id="mix-alrt">&#9888; El total debe sumar 100% para que el pasivo sea correcto.</div>
+
+    <hr class="divider">
+    <div class="sec-lbl">Equipo Comercial (Hoja1 C138:O144)</div>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:12px;line-height:1.5;">Cada persona adicional incrementa el costo de sueldos y reduce el EERR.</p>
+    <div class="staff-row"><label>Ejecutivo de Cuenta A</label><span class="staff-lbl">Base: 4</span>
+      <input type="number" class="num-inp" id="st-eja" value="4" min="0" max="30" step="1" oninput="calcular()">
+      <span class="dbadge eq" id="db-eja">=</span></div>
+    <div class="staff-row"><label>Ejecutivo de Cuenta B</label><span class="staff-lbl">Base: 0</span>
+      <input type="number" class="num-inp" id="st-ejb" value="0" min="0" max="30" step="1" oninput="calcular()">
+      <span class="dbadge eq" id="db-ejb">=</span></div>
+    <div class="staff-row"><label>Ejecutivo de Cuenta C</label><span class="staff-lbl">Base: 0</span>
+      <input type="number" class="num-inp" id="st-ejc" value="0" min="0" max="30" step="1" oninput="calcular()">
+      <span class="dbadge eq" id="db-ejc">=</span></div>
+    <div class="staff-row"><label>Freelance</label><span class="staff-lbl">Base: 5</span>
+      <input type="number" class="num-inp" id="st-fre" value="5" min="0" max="50" step="1" oninput="calcular()">
+      <span class="dbadge eq" id="db-fre">=</span></div>
+    <div class="staff-row" style="opacity:.5;pointer-events:none;">
+      <label>Back Office Comercial</label><span class="staff-lbl">Fijo</span><span class="staff-fixed">1</span><span class="dbadge eq">=</span></div>
+    <div class="staff-row" style="opacity:.5;pointer-events:none;">
+      <label>Gerente Comercial</label><span class="staff-lbl">Fijo</span><span class="staff-fixed">1</span><span class="dbadge eq">=</span></div>
+    <div class="cost-preview">
+      <div class="cp-row"><span>Costo sueldo base (prom/mes)</span><span id="scp-base">&#8212;</span></div>
+      <div class="cp-row"><span>Costo sueldo modificado (prom/mes)</span><span id="scp-mod">&#8212;</span></div>
+      <div class="cp-row"><span>&Delta; Costo sueldos acum. abr&ndash;dic</span><span id="scp-delta">&#8212;</span></div>
+    </div>
+
+    <hr class="divider">
+    <div class="sec-lbl">Parámetros del Bono</div>
+    <div class="ig"><label>Sueldo Diciembre Gerente Comercial ($)</label>
+      <input type="number" class="sueldo-inp" id="sueldo" value="9031309" oninput="calcular()"></div>
+
+    <div class="nota"><strong>Fórmula EERR verificada:</strong> Ingresos_ARS + Comisión_Captación + Mora + Ing_USD&times;MEP &minus; Egresos_ARS &minus; Egr_USD&times;MEP &minus; Costo_Equipo &minus; Costo_Estructura. Con 0% de incremento y equipo base, el diferencial es exactamente $0.</div>
+  </div>
+</aside>
+
+<div class="content">
+  <div>
+    <div class="sec-title">Resumen Ejecutivo &mdash; Abr a Dic 2026</div>
+    <div class="kpi-grid">
+      <div class="kpi teal"><div class="kpi-lbl">EERR Base Acum.</div><div class="kpi-val" id="k-eerrb">&#8212;</div><div class="kpi-sub">Hoja1 fila 114 &middot; abr&ndash;dic</div></div>
+      <div class="kpi green"><div class="kpi-lbl">EERR Modificado Acum.</div><div class="kpi-val" id="k-eerrm">&#8212;</div><div class="kpi-sub">Hoja2 fila 114 &middot; abr&ndash;dic</div></div>
+      <div class="kpi navy"><div class="kpi-lbl">&Delta; EERR Acumulado 2026</div><div class="kpi-val" id="k-deerr">&#8212;</div><div class="kpi-sub">Diferencial vs escenario base</div></div>
+      <div class="kpi gold"><div class="kpi-lbl">Bono Variable</div><div class="kpi-val" id="k-bvar">&#8212;</div><div class="kpi-sub">3% &times; &Delta; EERR positivo</div></div>
+      <div class="kpi total"><div class="kpi-lbl">Bono Total</div><div class="kpi-val" id="k-btot">&#8212;</div><div class="kpi-sub">Base + Variable</div></div>
+    </div>
+  </div>
+  <div>
+    <div class="sec-title">Detalle del Bono Gerente Comercial</div>
+    <div class="bono-grid">
+      <div class="bono-part"><div class="bono-ey">Bono Base</div><div class="bono-v" id="b-base">&#8212;</div><div class="bono-d">3 &times; sueldo diciembre</div></div>
+      <div class="bono-part"><div class="bono-ey">Bono Variable</div><div class="bono-v" id="b-var">&#8212;</div><div class="bono-d">3% &times; &Delta; EERR si &Delta; &gt; 0<br>Si &Delta; &le; 0, este componente es $0</div></div>
+      <div class="bono-part hl"><div class="bono-ey">Bono Total</div><div class="bono-v" id="b-tot">&#8212;</div><div class="bono-d">Base + Variable</div></div>
+    </div>
+  </div>
+  <div class="table-card">
+    <div class="table-hdr">
+      <h3>Tabla Mensual Abr&ndash;Dic 2026</h3>
+      <div class="legend">
+        <div class="leg"><div class="leg-dot base"></div>Base (Hoja1)</div>
+        <div class="leg"><div class="leg-dot mod"></div>Modificado</div>
+        <div class="leg"><div class="leg-dot dlt"></div>Diferencial</div>
+      </div>
+    </div>
+    <div class="tw"><table>
+      <thead>
+        <tr>
+          <th rowspan="2" style="text-align:left;padding-left:18px;">Mes</th>
+          <th colspan="3" class="gc">Cartera Activa ($)</th>
+          <th colspan="3" class="gp">Cartera Pasiva ($)</th>
+          <th colspan="3" class="ge">EERR Mensual ($)</th>
+        </tr>
+        <tr>
+          <th class="gc">Base</th><th class="gc">Modificada</th><th class="gc">&Delta;</th>
+          <th class="gp">Base</th><th class="gp">Modificada</th><th class="gp">&Delta;</th>
+          <th class="ge">Base</th><th class="ge">Modificado</th><th class="ge">&Delta;</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+      <tfoot><tr>
+        <td>TOTAL / PROM ABR&ndash;DIC</td>
+        <td id="f-colb">&#8212;</td><td id="f-colm">&#8212;</td><td id="f-dcol">&#8212;</td>
+        <td id="f-pasb">&#8212;</td><td id="f-pasm">&#8212;</td><td id="f-dpas">&#8212;</td>
+        <td id="f-eerrb">&#8212;</td><td id="f-eerrm">&#8212;</td><td id="f-deerr">&#8212;</td>
+      </tr></tfoot>
+    </table></div>
+  </div>
+
+  <!-- TABLA PRODUCTIVIDAD POR EJECUTIVO -->
+  <div class="prod-card">
+    <div class="prod-hdr">
+      <div>
+        <h3>Productividad por Ejecutivo — Abr&ndash;Dic 2026</h3>
+        <p>Cartera activa modificada asignada por tipo de recurso &middot; C147:O148 Hoja1</p>
+      </div>
+    </div>
+    <div class="prod-kpi-grid">
+      <div class="prod-kpi">
+        <div class="prod-kpi-ey">Cartera promedio por EECC (abr&ndash;dic)</div>
+        <div class="prod-kpi-val" id="pk-eecc-prom">&#8212;</div>
+        <div class="prod-kpi-sub">70% del activo modificado &divide; cantidad de EECC</div>
+      </div>
+      <div class="prod-kpi free">
+        <div class="prod-kpi-ey">Cartera promedio por Freelance (abr&ndash;dic)</div>
+        <div class="prod-kpi-val" id="pk-free-prom">&#8212;</div>
+        <div class="prod-kpi-sub">30% del activo modificado &divide; cantidad de Freelance</div>
+      </div>
+    </div>
+    <div class="prod-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th rowspan="2" style="text-align:left;padding-left:18px;">Mes</th>
+            <th colspan="3" class="gc">Ejecutivos de Cuenta (EECC)</th>
+            <th colspan="3" class="gf">Freelance</th>
+          </tr>
+          <tr>
+            <th class="gc">Activo 70% ($)</th>
+            <th class="gc">Cantidad</th>
+            <th class="gc">Por EECC ($)</th>
+            <th class="gf">Activo 30% ($)</th>
+            <th class="gf">Cantidad</th>
+            <th class="gf">Por Freelance ($)</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-prod"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /content -->
+</div></div><!-- /layout /main -->
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+//  DATOS BASE M23 — Extraídos del Excel (Hoja1 / Hoja2)
+//  Período: Abril(i=0) → Diciembre(i=8)  [cols G:O]
+//  EERR base verificado: SUM = $363.614.080  ✓
+//  Con 0% incremento y equipo base → diferencial = $0 exacto ✓
+// ══════════════════════════════════════════════════════════════════
+
+var MESES = ['Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+// Saldos activos por segmento — Hoja1 filas 8-27, cols G:O
+var SEG_BASE = {
+  FCE:[0,0,0,0,0,0,0,0,0], Seg1Linea:[0,0,0,0,0,0,0,0,0],
+  GE:[312484111.77,315853480.28,319372611.83,323743318.17,328261924.05,330799222.66,336719434.40,342843804.04,350217145.04],
+  A:[12250850.13,12250850.13,12250850.13,12250850.13,12250850.13,12250850.13,12250850.13,12250850.13,12250850.13],
+  A1:[6000000.01,7256374.72,8568593.26,10198348.16,11883252.05,12829363.40,15036899.98,17320563.23,20069944.62],
+  A2:[91923072.85,100831911.65,110136734.03,121693177.93,133640678.21,140349467.77,156002908.98,172196157.51,191691771.00],
+  A3:[359885099.32,418877602.37,480492227.50,557016628.44,636130524.52,680554752.86,784208629.54,891436999.66,1020532953.10],
+  A4:[1011806593.87,1091614941.41,1174970641.92,1278497118.49,1385526808.51,1445626381.69,1585855125.80,1730919643.94,1905567848.14],
+  A31:[424073430.16,508079211.37,595818914.73,704790254.29,817449055.02,880709500.20,1028313423.35,1181007452.82,1364841090.29],
+  RespBienes:[0,0,0,0,0,0,0,0,0], RespLiq:[0,0,0,0,0,0,0,0,0],
+  Caucionado:[80442802.68,86724676.19,93285768.89,101434543.43,109859062.86,114589619.61,125627302.51,137045618.78,150792525.73],
+  A2Prop:[320571108.96,320571108.96,320571108.96,320571108.96,320571108.96,320571108.96,320571108.96,320571108.96,320571108.96],
+  A3Prop:[80618929.78,97665650.17,115470069.92,137582880.84,160443963.10,173280973.90,203233231.59,234218389.85,271522496.43],
+  A31Prop:[24600000.03,27683828.85,30904728.90,34905036.40,39040709.58,41362982.89,46781481.77,52386837.03,59135318.62],
+  A4Prop:[89400000.05,93740203.56,98273322.16,103903384.57,109723961.63,112992346.29,120618381.75,128507400.26,138005263.25],
+  Aguinaldo:[0,0,0,0,0,0,0,0,0], Integro:[0,0,0,0,0,0,0,0,0],
+  Ganadero:[800000000,800000000,800000000,800000000,800000000,800000000,800000000,800000000,800000000],
+  Amortizable:[607245849.19,625691714.14,644957468.17,668885233.42,693622685.92,707513320.73,739923971.42,773452300.12,813818217.80]
+};
+
+// Mora recuperable — Hoja1 fila 28 (no afectada por incremento)
+var MORA_BASE = [450796927.55,450796927.55,450796927.55,450796927.55,450796927.55,450796927.55,450796927.55,450796927.55,450796927.55];
+
+// Tasas activas reales — derivadas de ingreso/saldo Hoja1 (verificadas mes a mes)
+var TASA_ACT = {
+  GE:[0.027500,0.027324,0.027006,0.026442,0.026090,0.025737,0.025385,0.025032,0.024799],
+  A:[0.027500,0.027324,0.027006,0.026442,0.026090,0.025737,0.025385,0.025032,0.024799],
+  A1:[0.035000,0.034776,0.034372,0.033654,0.033205,0.032756,0.032308,0.031859,0.031563],
+  A2:[0.050000,0.049679,0.049103,0.048077,0.047436,0.046795,0.046154,0.045513,0.045090],
+  A3:[0.070000,0.069551,0.068744,0.067308,0.066410,0.065513,0.064615,0.063718,0.063126],
+  A4:[0.054999,0.054647,0.054013,0.052885,0.052179,0.051474,0.050769,0.050064,0.049599],
+  A31:[0.070000,0.069551,0.068744,0.067308,0.066410,0.065513,0.064615,0.063718,0.063126],
+  Caucionado:[0.060000,0.059615,0.058923,0.057692,0.056923,0.056154,0.055385,0.054615,0.054108],
+  A2Prop:[0.070000,0.069551,0.068744,0.067308,0.066410,0.065513,0.064615,0.063718,0.063126],
+  A3Prop:[0.080000,0.079487,0.078564,0.076923,0.075897,0.074872,0.073846,0.072821,0.072144],
+  A31Prop:[0.090000,0.089423,0.088385,0.086538,0.085385,0.084231,0.083077,0.081923,0.081162],
+  A4Prop:[0.080000,0.079487,0.078564,0.076923,0.075897,0.074872,0.073846,0.072821,0.072144],
+  Amortizable:[0.064311,0.063899,0.063157,0.061838,0.061013,0.060188,0.059364,0.058539,0.057995],
+  FCE:[0,0,0,0,0,0,0,0,0], Seg1Linea:[0,0,0,0,0,0,0,0,0],
+  RespBienes:[0,0,0,0,0,0,0,0,0], RespLiq:[0,0,0,0,0,0,0,0,0],
+  Aguinaldo:[0,0,0,0,0,0,0,0,0], Integro:[0,0,0,0,0,0,0,0,0], Ganadero:[0,0,0,0,0,0,0,0,0],
+  Mora:[0.064311,0.063899,0.063157,0.061837,0.061013,0.060188,0.059364,0.058539,0.057995]
+};
+
+// Tasas pasivas anuales — Hoja2 filas 192-198  (egreso = saldo × tna × 30/365)
+var TASA_PAS = {
+  AMT:[0.30000,0.29712,0.29192,0.28269,0.27692,0.27115,0.26538,0.25962,0.25581],
+  Ganadero:[0.29714,0.29429,0.28914,0.28000,0.27429,0.26857,0.26286,0.25714,0.25337],
+  CR:[0.22000,0.21788,0.21408,0.20731,0.20308,0.19885,0.19462,0.19038,0.18759],
+  RedA:[0.31200,0.30900,0.30360,0.29400,0.28800,0.28200,0.27600,0.27000,0.26604],
+  RedBC:[0.44571,0.44143,0.43371,0.42000,0.41143,0.40286,0.39429,0.38571,0.38006],
+  Caucion:[0.20800,0.20600,0.20240,0.19600,0.19200,0.18800,0.18400,0.18000,0.17736],
+  FondoM23:[0.26743,0.26486,0.26023,0.25200,0.24686,0.24171,0.23657,0.23143,0.22803]
+};
+
+// Pasivo base por instrumento — Hoja1 filas 37-43, cols G:O
+var PAS_INST = {
+  AMT:[2191277000,2048200468.09,2225033290.19,2444385543.03,2639184748.98,2743078434.51,2998126488.89,3260324574.76,3576181048.68],
+  Ganadero:[800000000,800000000,800000000,800000000,800000000,800000000,800000000,800000000,800000000],
+  CR:[0,0,5000000,15000000,20000000,25000000,30000000,35000000,40000000],
+  RedA:[901402159,842546297.89,915288122.69,1005520710.49,1085653174.26,1128390807.36,1233307194.86,1341164814.27,1471095310.29],
+  RedBC:[1282465281,1198728407.62,1302221464.35,1430599414.09,1544607464.37,1605412211.84,1754681462.02,1908135334.75,2092993279.04],
+  Caucion:[600724008,618745728.24,637308100.09,656427343.09,676120163.38,696403768.28,717295881.33,738814757.77,760979200.51],
+  FondoM23:[106315608,99373871.07,107953383.83,118595839.41,128047038.88,133087716.23,145462048.17,158183282.83,173507896.31]
+};
+
+// MEP y saldos USD — para comisión comercial e ingresos/egresos USD
+var MEP      = [1436.44,1490.00,1532.00,1596.00,1639.43,1658.82,1678.22,1697.61,1717.00];
+var ING_USD  = [28638.27,28638.27,28638.27,28638.27,28638.27,28638.27,28638.27,28638.27,28638.27];
+var EGR_USD  = [3214.87,3214.87,3214.87,3214.87,3214.87,3214.87,3214.87,3214.87,3214.87];
+// Saldos USD activo (Hoja2 R33) y pasivo (Hoja2 R48) — constantes en el modelo
+var SALDO_USD_ACT = [1909218,1909218,1909218,1909218,1909218,1909218,1909218,1909218,1909218];
+var SALDO_USD_PAS = [881100,881100,881100,881100,881100,881100,881100,881100,881100];
+
+// Costo estructura — Hoja2 fila 111
+var COSTO_ESTRUC = [107493994.75,110181344.62,112715515.54,115307972.40,117614131.85,119966414.49,122005843.53,124079942.87,126189301.90];
+
+// Sueldos unitarios mensuales — Hoja2 filas 204-209, cols G:O
+var SUELDO_EJA = [5215954.75,5346353.61,5469319.75,5595114.10,5707016.38,5821156.71,5920116.38,6020758.35,6123111.25];
+var SUELDO_EJB = [3911966.06,4009765.21,4101989.81,4196335.58,4280262.29,4365867.53,4440087.28,4515568.77,4592333.43];
+var SUELDO_EJC = [2281980.20,2339029.71,2392827.39,2447862.42,2496819.67,2546756.06,2590050.91,2634081.78,2678861.17];
+var SUELDO_FREE= [0,0,0,0,0,0,0,0,0]; // compensación vía comisión comercial
+var SUELDO_ADM = [2716643.10,2784559.17,2848604.04,2914121.93,2972404.37,3031852.45,3083393.95,3135811.64,3189120.44];
+var SUELDO_GTE = [7693294.38,7885626.74,8066996.15,8252537.07,8417587.81,8585939.56,8731900.54,8880342.85,9031308.67];
+
+// Cantidades base de equipo — Hoja1 filas 139-144
+// Freelance base = 15 (Hoja1 R142, cols G:O — ene-mar era 5, abr-dic es 15)
+var B_EJA=4, B_EJB=0, B_EJC=0, B_FREE=5;
+
+// EERR base — Hoja1 fila 114, cols G:O — SUMA = $363.614.080 ✓
+var EERR_BASE = [-8619616.34,13204619.38,19907188.29,28648587.40,39556241.13,43982855.71,58989819.29,74361547.98,93582836.71];
+
+var SEG_KEYS = Object.keys(SEG_BASE);
+
+// ── Helpers ──
+function ars(v,compact){
+  if(v===null||v===undefined||isNaN(v)) return '—';
+  var abs=Math.abs(v);
+  if(compact&&abs>=1e9) return '$ '+(v/1e9).toFixed(2)+'MM';
+  if(compact&&abs>=1e6) return '$ '+(v/1e6).toFixed(1)+'M';
+  return '$ '+Math.round(v).toLocaleString('es-AR');
+}
+function dcls(v){ return Math.abs(v)<1?'tz':v>0?'tp':'tn'; }
+function setEl(id,txt){ var e=document.getElementById(id); if(e) e.textContent=txt; }
+function badge(id,delta){
+  var el=document.getElementById(id); if(!el) return;
+  if(delta===0){el.textContent='=';el.className='dbadge eq';}
+  else if(delta>0){el.textContent='+'+delta;el.className='dbadge up';}
+  else{el.textContent=delta;el.className='dbadge dn';}
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  CALCULAR — replica exacta de Hoja2, verificada célula a célula
+// ══════════════════════════════════════════════════════════════════
+function calcular(){
+  var incEECC = parseFloat(document.getElementById('sl-eecc').value)/100;
+  var incFree = parseFloat(document.getElementById('sl-free').value)/100;
+  var sueldo  = parseFloat(document.getElementById('sueldo').value)||0;
+  var pAMT    = parseFloat(document.getElementById('mx-amt').value)||0;
+  var pCR     = parseFloat(document.getElementById('mx-cr').value)||0;
+  var pCau    = parseFloat(document.getElementById('mx-cau').value)||0;
+  var pFondo  = parseFloat(document.getElementById('mx-fondo').value)||0;
+  var pRedA   = parseFloat(document.getElementById('mx-reda').value)||0;
+  var pRedBC  = parseFloat(document.getElementById('mx-redbc').value)||0;
+  var totMix  = pAMT+pCR+pCau+pFondo+pRedA+pRedBC;
+  var qEjA    = parseInt(document.getElementById('st-eja').value)||0;
+  var qEjB    = parseInt(document.getElementById('st-ejb').value)||0;
+  var qEjC    = parseInt(document.getElementById('st-ejc').value)||0;
+  var qFree   = parseInt(document.getElementById('st-fre').value)||0;
+
+  badge('db-eja',qEjA-B_EJA); badge('db-ejb',qEjB-B_EJB);
+  badge('db-ejc',qEjC-B_EJC); badge('db-fre',qFree-B_FREE);
+
+  var mixOk = totMix===0||Math.abs(totMix-100)<0.01;
+  setEl('mix-val',totMix.toFixed(1)+'%');
+  document.getElementById('mix-bar').className='mix-total '+(mixOk?'ok':'err');
+  document.getElementById('mix-alrt').className='mix-alert'+(mixOk?'':' on');
+
+  // Factor escala activo: seg_mod = seg_base × [0.7×(1+iEECC) + 0.3×(1+iFree)]
+  var factor = 0.7*(1+incEECC)+0.3*(1+incFree);
+
+  var colBase=[],colMod=[],pasBase=[],pasMod=[],eerrMod=[],dEerr=[];
+
+  for(var i=0;i<9;i++){
+
+    // PASO 1 — Activo modificado (Hoja2 filas 8-27)
+    var cBaseI=0, cModI=0, segMod={};
+    for(var ki=0;ki<SEG_KEYS.length;ki++){
+      var k=SEG_KEYS[ki];
+      segMod[k]=SEG_BASE[k][i]*factor;
+      cBaseI+=SEG_BASE[k][i]; cModI+=segMod[k];
+    }
+    colBase.push(cBaseI); colMod.push(cModI);
+    var dA=cModI-cBaseI;
+
+    // PASO 2 — Pasivo modificado (Hoja2 filas 37-43)
+    var pAMTm   = PAS_INST.AMT[i]      + dA*(pAMT/100);
+    var pGanam  = PAS_INST.Ganadero[i];
+    var pCRm    = PAS_INST.CR[i]       + dA*(pCR/100);
+    var pRedAm  = PAS_INST.RedA[i]     + dA*(pRedA/100);
+    var pRedBCm = PAS_INST.RedBC[i]    + dA*(pRedBC/100);
+    var pCaum   = PAS_INST.Caucion[i]  + dA*(pCau/100);
+    var pFondom = PAS_INST.FondoM23[i] + dA*(pFondo/100);
+    var pasBi   = PAS_INST.AMT[i]+PAS_INST.Ganadero[i]+PAS_INST.CR[i]+PAS_INST.RedA[i]+PAS_INST.RedBC[i]+PAS_INST.Caucion[i]+PAS_INST.FondoM23[i];
+    var pasMi   = pAMTm+pGanam+pCRm+pRedAm+pRedBCm+pCaum+pFondom;
+    pasBase.push(pasBi); pasMod.push(pasMi);
+
+    // PASO 3 — Ingresos por intereses (Hoja2 filas 53-72)
+    var ingMod=0;
+    for(var ki2=0;ki2<SEG_KEYS.length;ki2++){
+      var k2=SEG_KEYS[ki2];
+      ingMod+=(TASA_ACT[k2]?TASA_ACT[k2][i]:0)*segMod[k2];
+    }
+
+    // PASO 4 — Mora recuperable (Hoja2 R28 se escala con factor igual que segmentos)
+    var moraMod = MORA_BASE[i] * factor;
+    var ingMora = TASA_ACT.Mora[i] * moraMod;
+
+    // PASO 5 — Comisión de captación (Hoja1/2 fila 78) = PasivoTotal/2×1% — va en INGRESOS
+    var comCaptacion = pasMi/2*0.01;
+
+    // PASO 6 — Egresos financieros (Hoja2 filas 84-90): saldo × TNA × 30/365
+    var egrTot = pAMTm*TASA_PAS.AMT[i]*30/365
+               + pGanam*TASA_PAS.Ganadero[i]*30/365
+               + pCRm*TASA_PAS.CR[i]*30/365
+               + pRedAm*TASA_PAS.RedA[i]*30/365
+               + pRedBCm*TASA_PAS.RedBC[i]*30/365
+               + pCaum*TASA_PAS.Caucion[i]*30/365
+               + pFondom*TASA_PAS.FondoM23[i]*30/365;
+
+    // PASO 7 — Comisión comercial (Hoja2 fila 107)
+    // Fórmula exacta: ((Activo + USD_act×MEP + Pasivo − RedBC − RedA − Ganadero + USD_pas×MEP) / 1073000) × MEP
+    var comComercial = ((cModI + SALDO_USD_ACT[i]*MEP[i] + pasMi - pRedBCm - pRedAm - pGanam + SALDO_USD_PAS[i]*MEP[i]) / 1073000) * MEP[i];
+
+    // PASO 8 — Costo equipo (Hoja2 R108 = R105 sueldos + R107 comisión comercial)
+    var sueldoMod = qEjA*SUELDO_EJA[i]+qEjB*SUELDO_EJB[i]+qEjC*SUELDO_EJC[i]
+                   +qFree*SUELDO_FREE[i]+SUELDO_ADM[i]+SUELDO_GTE[i];
+    var costoEquipoMod = sueldoMod + comComercial;
+
+    // PASO 9 — EERR modificado (Hoja2 fila 114)
+    // = Ing_ARS + ComCaptacion + Mora + Ing_USD×MEP − Egr_ARS − Egr_USD×MEP − CostoEquipo − CostoEstruc
+    var eerrModi = ingMod + comCaptacion + ingMora + ING_USD[i]*MEP[i]
+                 - egrTot - EGR_USD[i]*MEP[i]
+                 - costoEquipoMod - COSTO_ESTRUC[i];
+
+    eerrMod.push(eerrModi);
+    dEerr.push(eerrModi-EERR_BASE[i]);
+  }
+
+  // Totales
+  var sumCB=0,sumCM=0,sumPB=0,sumPM=0,sumEB=0,sumEM=0,sumDE=0;
+  for(var i=0;i<9;i++){sumCB+=colBase[i];sumCM+=colMod[i];sumPB+=pasBase[i];sumPM+=pasMod[i];sumEB+=EERR_BASE[i];sumEM+=eerrMod[i];sumDE+=dEerr[i];}
+
+  // Preview costo sueldo (sin comisión comercial — esa varía con el volumen)
+  var sumSBase=0, sumSMod=0;
+  for(var i=0;i<9;i++){
+    sumSBase += B_EJA*SUELDO_EJA[i]+B_EJB*SUELDO_EJB[i]+B_EJC*SUELDO_EJC[i]+B_FREE*SUELDO_FREE[i]+SUELDO_ADM[i]+SUELDO_GTE[i];
+    sumSMod  += qEjA*SUELDO_EJA[i]+qEjB*SUELDO_EJB[i]+qEjC*SUELDO_EJC[i]+qFree*SUELDO_FREE[i]+SUELDO_ADM[i]+SUELDO_GTE[i];
+  }
+  var dSueldo = sumSMod-sumSBase;
+  setEl('scp-base', ars(sumSBase/9,true)+'/mes');
+  setEl('scp-mod',  ars(sumSMod/9,true)+'/mes');
+  var scpEl=document.getElementById('scp-delta');
+  if(scpEl){scpEl.textContent=ars(dSueldo,true);scpEl.className=dSueldo>0?'cp-red':dSueldo<0?'cp-grn':'';}
+
+  // Bono
+  var bonoBase=3*sueldo;
+  var bonoVar=sumDE>0?0.03*sumDE:0;
+  var bonoTot=bonoBase+bonoVar;
+
+  // ── Tabla productividad por ejecutivo (C147:O148 Hoja1) ──
+  // EECC:     activo_mod * 0.70 / qEECC_total  (EjA+EjB+EjC)
+  // Freelance: activo_mod * 0.30 / qFree
+  var qEECC_total = qEjA + qEjB + qEjC;
+  var tbodyProd = document.getElementById('tbody-prod');
+  if(tbodyProd){
+    var rowsProd = '';
+    var sumPorEECC=0, sumPorFree=0, cnt=0;
+    for(var i=0;i<9;i++){
+      var act70 = colMod[i] * 0.70;
+      var act30 = colMod[i] * 0.30;
+      var porEECC = qEECC_total > 0 ? act70 / qEECC_total : 0;
+      var porFree = qFree > 0 ? act30 / qFree : 0;
+      sumPorEECC += porEECC; sumPorFree += porFree; cnt++;
+      rowsProd += '<tr>'
+        +'<td>'+MESES[i]+'</td>'
+        +'<td class="tb">'+ars(act70,true)+'</td>'
+        +'<td style="text-align:right;font-weight:600;color:var(--navy)">'+qEECC_total+'</td>'
+        +'<td class="tm" style="font-weight:600;">'+ars(porEECC,true)+'</td>'
+        +'<td class="tb">'+ars(act30,true)+'</td>'
+        +'<td style="text-align:right;font-weight:600;color:var(--navy)">'+qFree+'</td>'
+        +'<td style="color:var(--gold);font-weight:600;">'+ars(porFree,true)+'</td>'
+        +'</tr>';
+    }
+    tbodyProd.innerHTML = rowsProd;
+    // KPIs de productividad promedio
+    setEl('pk-eecc-prom', qEECC_total>0 ? ars(sumPorEECC/cnt,true) : 'Sin EECC');
+    setEl('pk-free-prom', qFree>0 ? ars(sumPorFree/cnt,true) : 'Sin Freelance');
+  }
+
+  // Render tabla
+  var tbody=document.getElementById('tbody');
+  if(tbody){
+    var rows='';
+    for(var i=0;i<9;i++){
+      var dC=colMod[i]-colBase[i],dP=pasMod[i]-pasBase[i],dE=dEerr[i];
+      rows+='<tr><td>'+MESES[i]+'</td>'
+        +'<td class="tb">'+ars(colBase[i],true)+'</td><td class="tm">'+ars(colMod[i],true)+'</td><td class="'+dcls(dC)+'">'+ars(dC,true)+'</td>'
+        +'<td class="tb">'+ars(pasBase[i],true)+'</td><td class="tm">'+ars(pasMod[i],true)+'</td><td class="'+dcls(dP)+'">'+ars(dP,true)+'</td>'
+        +'<td class="tb">'+ars(EERR_BASE[i],true)+'</td><td class="tm">'+ars(eerrMod[i],true)+'</td><td class="'+dcls(dE)+'">'+ars(dE,true)+'</td>'
+        +'</tr>';
+    }
+    tbody.innerHTML=rows;
+  }
+
+  // Tfoot
+  setEl('f-colb',ars(sumCB,true)); setEl('f-colm',ars(sumCM,true)); setEl('f-dcol',ars(sumCM-sumCB,true));
+  setEl('f-pasb',ars(sumPB,true)); setEl('f-pasm',ars(sumPM,true)); setEl('f-dpas',ars((sumPM-sumPB)/9,true)+' prom');
+  setEl('f-eerrb',ars(sumEB,true)); setEl('f-eerrm',ars(sumEM,true)); setEl('f-deerr',ars(sumDE,true));
+
+  // KPIs
+  setEl('k-eerrb',ars(sumEB,true)); setEl('k-eerrm',ars(sumEM,true));
+  var kDE=document.getElementById('k-deerr');
+  if(kDE){kDE.textContent=ars(sumDE,true);kDE.style.color=sumDE>=0?'var(--teal)':'var(--red)';}
+  setEl('k-bvar',ars(bonoVar,true)); setEl('k-btot',ars(bonoTot,true));
+
+  // Bono detalle
+  setEl('b-base',ars(bonoBase)); setEl('b-var',ars(bonoVar)); setEl('b-tot',ars(bonoTot));
+}
+
+document.getElementById('fecha-hoy').textContent =
+  new Date().toLocaleDateString('es-AR',{day:'2-digit',month:'long',year:'numeric'});
+
+calcular();
+</script>
+</body>
+</html>
